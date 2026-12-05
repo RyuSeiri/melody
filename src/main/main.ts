@@ -1,6 +1,7 @@
-import { app, BrowserWindow, dialog, ipcMain, session, shell } from "electron";
+import "dotenv/config";
 import path from "path";
 import { pathToFileURL } from "url";
+import { app, BrowserWindow, dialog, ipcMain, session, shell } from "electron";
 import {
   PROVIDER_NAMES,
   type AudioQuality,

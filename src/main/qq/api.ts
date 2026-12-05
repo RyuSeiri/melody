@@ -10,6 +10,7 @@ import {
   ANONYMOUS_COOKIE,
   Json,
   MUSICU,
+  UA_CHROME,
   UA_FIREFOX,
   decodeHTMLEntities,
   getJSON,
@@ -290,18 +291,41 @@ export class QQMusicAPI {
   ) {}
 
   async searchSongs(keyword: string, page = 1, limit = 30): Promise<Song[]> {
-    const url = new URL("https://c.y.qq.com/soso/fcgi-bin/search_for_qq_cp");
-    url.search = new URLSearchParams({
-      format: "json",
-      w: keyword,
-      n: String(limit),
-      p: String(Math.max(page, 1)),
-      t: "0",
-    }).toString();
-    const json = await getJSON(url.toString(), {
-      referer: "https://y.qq.com/portal/player.html",
-    });
-    const list: Json[] = json?.data?.song?.list ?? [];
+    const json = await musicu(
+      {
+        comm: {
+          format: "json",
+          ct: 24,
+          cv: 0,
+          uin: this.auth.isLoggedIn ? this.auth.uin : "0",
+          platform: "yqq",
+          g_tk: this.auth.gtk,
+        },
+        req_1: {
+          module: "music.search.SearchCgiService",
+          method: "DoSearchForQQMusicDesktop",
+          param: {
+            search_type: 0,
+            query: keyword,
+            page_num: Math.max(page, 1),
+            num_per_page: limit,
+          },
+        },
+      },
+      {
+        referer: "https://y.qq.com/",
+        userAgent: UA_CHROME,
+        cookie: this.auth.isLoggedIn
+          ? this.auth.cookieHeader
+          : ANONYMOUS_COOKIE,
+      },
+    );
+    if (json?.code !== undefined && json.code !== 0)
+      throw new Error(`QQ 音乐搜索失败（接口错误 ${json.code}）`);
+    const result = json?.req_1;
+    if (result?.code !== undefined && result.code !== 0)
+      throw new Error(`QQ 音乐搜索失败（接口错误 ${result.code}）`);
+    const list: Json[] = result?.data?.body?.song?.list ?? [];
     return list.map(songFromQQ).filter((s): s is Song => !!s);
   }
 
