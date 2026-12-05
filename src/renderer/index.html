@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: http: data: file:; media-src 'self' https: http: file: blob:; connect-src 'none'; object-src 'none'"
+    />
+    <title>Melody</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <aside id="sidebar">
+        <div class="brand">Melody</div>
+        <nav class="nav">
+          <button class="nav-item" data-view="search">
+            <i data-lucide="search"></i><span data-i18n="search">Search</span>
+          </button>
+          <button class="nav-item" data-view="local">
+            <i data-lucide="library-big"></i><span data-i18n="localMusic">Local music</span>
+          </button>
+        </nav>
+
+        <div id="provider-sections"></div>
+
+        <div class="section-title">
+          <span data-i18n="myPlaylists">My playlists</span>
+          <button id="new-playlist" class="icon-button" data-i18n-title="newPlaylist" title="New playlist">
+            <i data-lucide="plus"></i>
+          </button>
+        </div>
+        <div id="local-playlists" class="playlist-nav"></div>
+
+        <div class="theme-picker">
+          <div class="theme-picker-label">
+            <i data-lucide="palette"></i><span data-i18n="appearance">Appearance</span>
+          </div>
+          <select id="theme" data-i18n-title="appearance" title="Appearance">
+            <option value="system" data-i18n="followSystem">System</option>
+            <option value="dark" data-i18n="dark">Dark</option>
+            <option value="light" data-i18n="light">Light</option>
+            <option value="ocean" data-i18n="ocean">Ocean</option>
+            <option value="forest" data-i18n="forest">Forest</option>
+          </select>
+        </div>
+        <div class="theme-picker">
+          <div class="theme-picker-label">
+            <i data-lucide="languages"></i><span data-i18n="language">Language</span>
+          </div>
+          <select id="language">
+            <option value="zh-CN">简体中文</option>
+            <option value="en">English</option>
+            <option value="ja">日本語</option>
+          </select>
+        </div>
+      </aside>
+
+      <main id="content">
+        <header id="view-header">
+          <img id="view-cover" class="view-cover" alt="" hidden />
+          <div class="view-meta">
+            <h1 id="view-title"></h1>
+            <div id="view-subtitle" class="muted"></div>
+            <div id="view-actions" class="actions"></div>
+          </div>
+        </header>
+        <div id="search-tabs" class="tabs search-tabs" hidden></div>
+        <form id="search-form" class="search-form" hidden>
+          <input
+            id="search-input"
+            type="search"
+            data-i18n-placeholder="searchPlaceholder"
+            placeholder="Search songs or artists"
+            autocomplete="off"
+          />
+          <button type="submit" class="primary action-button">
+            <i data-lucide="search"></i><span data-i18n="search">Search</span>
+          </button>
+        </form>
+        <div id="song-list" class="song-list" tabindex="0"></div>
+        <div id="list-footer" class="list-footer"></div>
+      </main>
+    </div>
+
+    <section id="lyrics-panel" hidden>
+      <div id="lyrics-backdrop" class="lyrics-backdrop"></div>
+      <button id="lyrics-close" class="icon-button lyrics-close" data-i18n-title="closeLyrics" title="Close lyrics">
+        <i data-lucide="chevron-down"></i>
+      </button>
+      <div class="lyrics-layout">
+        <div class="lyrics-art">
+          <img id="lyrics-cover" alt="" />
+          <div id="lyrics-title" class="lyrics-title"></div>
+          <div id="lyrics-artist" class="muted"></div>
+        </div>
+        <div id="lyrics-lines" class="lyrics-lines"></div>
+      </div>
+    </section>
+
+    <footer id="player">
+      <div class="now-playing">
+        <button id="np-cover-button" class="np-cover-button" data-i18n-title="lyrics" title="Lyrics">
+          <img id="np-cover" alt="" />
+        </button>
+        <div class="np-text">
+          <div id="np-title" class="np-title" data-i18n="notPlaying">Not playing</div>
+          <div id="np-sub" class="np-sub muted"></div>
+        </div>
+      </div>
+      <div class="transport">
+        <div class="buttons">
+          <button id="repeat" class="icon-button" data-i18n-title="repeatAll" title="Repeat all">
+            <i data-lucide="repeat-2"></i>
+          </button>
+          <button id="prev" class="icon-button" data-i18n-title="previous" title="Previous (Ctrl+←)">
+            <i data-lucide="skip-back"></i>
+          </button>
+          <button id="play" class="play-button" data-i18n-title="playPause" title="Play/pause (Space)">
+            <i data-lucide="play" fill="currentColor"></i>
+          </button>
+          <button id="next" class="icon-button" data-i18n-title="next" title="Next (Ctrl+→)">
+            <i data-lucide="skip-forward"></i>
+          </button>
+          <button id="lyrics-toggle" class="icon-button" data-i18n-title="lyrics" title="Lyrics">
+            <i data-lucide="mic-vocal"></i>
+          </button>
+        </div>
+        <div class="progress">
+          <span id="time-current" class="time">0:00</span>
+          <input id="seek" type="range" min="0" max="1000" value="0" />
+          <span id="time-total" class="time">0:00</span>
+        </div>
+      </div>
+      <div class="extras">
+        <select id="quality" data-i18n-title="onlineQuality" title="Online quality">
+          <option value="standard" data-i18n="qualityStandard">Standard</option>
+          <option value="exhigh" data-i18n="qualityHigh">High</option>
+          <option value="lossless" data-i18n="qualityLossless">Lossless</option>
+        </select>
+        <button id="mute" class="icon-button volume-button" data-i18n-title="mute" title="Mute">
+          <i data-lucide="volume-2"></i>
+        </button>
+        <input id="volume" type="range" min="0" max="100" value="80" />
+      </div>
+    </footer>
+
+    <dialog id="login-dialog">
+      <h2 id="login-title" data-i18n="login">Login</h2>
+      <div class="tabs" id="login-tabs">
+        <button class="tab active" data-tab="qr" data-i18n="qrLogin">QR login</button>
+        <button class="tab" data-tab="cookie" data-i18n="cookieLogin">Cookie login</button>
+      </div>
+      <div class="tab-panel" data-panel="qr">
+        <div id="qq-login-methods" class="tabs login-methods" hidden>
+          <button class="tab active" data-login-method="qq">QQ</button>
+          <button class="tab" data-login-method="wechat">WeChat</button>
+        </div>
+        <div class="qr-box"><img id="qr-image" data-i18n-alt="qrCode" alt="QR code" /></div>
+        <div id="qr-status" class="muted" data-i18n="gettingQRCode">Getting QR code…</div>
+        <button id="qr-refresh" data-i18n="refreshQRCode" hidden>Refresh QR code</button>
+      </div>
+      <div class="tab-panel" data-panel="cookie" hidden>
+        <p id="cookie-hint" class="muted small"></p>
+        <textarea
+          id="cookie-input"
+          rows="5"
+          placeholder="name=value; name2=value2; ..."
+        ></textarea>
+        <button id="cookie-submit" class="primary" data-i18n="login">Login</button>
+      </div>
+      <div class="dialog-actions"><button id="login-close" data-i18n="close">Close</button></div>
+    </dialog>
+
+    <dialog id="prompt-dialog">
+      <form method="dialog">
+        <h2 id="prompt-title"></h2>
+        <input id="prompt-input" type="text" maxlength="60" />
+        <div class="dialog-actions">
+          <button value="cancel" formnovalidate data-i18n="cancel">Cancel</button>
+          <button value="ok" class="primary" data-i18n="confirm">OK</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div id="menu" class="context-menu" hidden></div>
+    <div id="toast" class="toast" hidden></div>
+    <audio id="audio" preload="auto"></audio>
+
+    <script src="lucide.js"></script>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
