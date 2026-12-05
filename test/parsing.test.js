@@ -15,6 +15,7 @@ const {
   cdnBases,
   decodeQQLyric,
   fallbackBRs,
+  QQMusicAPI,
   songFromQQ,
 } = require("../dist/main/qq/api.js");
 const { decodeText } = require("../dist/main/local.js");
@@ -148,6 +149,47 @@ test("songFromQQ unwraps nested track_info rows", () => {
   assert.equal(song.extra.mediaMid, "mm");
   assert.equal(song.vip, true);
   assert.match(song.cover, /M000al\.jpg$/);
+});
+
+test("QQ search uses the musicu endpoint and parses its response envelope", async () => {
+  const originalFetch = global.fetch;
+  let request;
+  global.fetch = async (url, options) => {
+    request = { url: String(url), body: JSON.parse(options.body) };
+    return new Response(
+      JSON.stringify({
+        code: 0,
+        req_1: {
+          code: 0,
+          data: {
+            body: {
+              song: {
+                list: [{ songmid: "m1", songname: "晴天", singer: [] }],
+              },
+            },
+          },
+        },
+      }),
+      { status: 200 },
+    );
+  };
+  try {
+    const api = new QQMusicAPI(
+      { isLoggedIn: false, uin: "0", gtk: 5381, cookieHeader: "" },
+      () => "guid",
+    );
+    const songs = await api.searchSongs("晴天", 2, 5);
+    assert.equal(request.url, "https://u.y.qq.com/cgi-bin/musicu.fcg");
+    assert.equal(
+      request.body.req_1.method,
+      "DoSearchForQQMusicDesktop",
+    );
+    assert.equal(request.body.req_1.param.page_num, 2);
+    assert.equal(songs[0].key, "qq:m1");
+    assert.equal(songs[0].title, "晴天");
+  } finally {
+    global.fetch = originalFetch;
+  }
 });
 
 test("parseBodianLyric drops word timings and splits repeated timestamps into translations", () => {

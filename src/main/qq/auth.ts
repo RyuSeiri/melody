@@ -254,7 +254,7 @@ export class QQAuth {
       "https://y.qq.com/portal/wx_redirect.html?login_type=2&surl=https%3A%2F%2Fy.qq.com%2F";
     const url = new URL("https://open.weixin.qq.com/connect/qrconnect");
     url.search = new URLSearchParams({
-      appid: "wx48db31d50e334801",
+      appid: process.env.WEXIN_APP_ID || "",
       redirect_uri: redirectUri,
       response_type: "code",
       scope: "snsapi_login",
@@ -418,7 +418,7 @@ export class QQAuth {
           module: "music.login.LoginServer",
           method: "Login",
           param: {
-            strAppid: "wx48db31d50e334801",
+            strAppid: process.env.WEXIN_APP_ID,
             code,
           },
         },
